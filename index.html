@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAP MM — Procure-to-Pay (P2P) | OrionTech Industries</title>
+<style>
+/* ===== BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;color:#1a202c;font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ===== HEADER ===== */
+.top-header{background:#1a202c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,0.25)}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;background:#00b894;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.company-name{font-size:16px;font-weight:600}
+.company-sub{font-size:11px;color:#a0aec0;margin-top:2px}
+.user-badge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:5px 14px;font-size:12px;color:#e2e8f0;white-space:nowrap}
+
+/* ===== NAV TABS ===== */
+.nav-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 28px;display:flex;overflow-x:auto;gap:0;position:sticky;top:70px;z-index:100}
+.nav-bar::-webkit-scrollbar{display:none}
+.nav-tab{padding:14px 18px;border:none;background:transparent;color:#718096;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:inherit}
+.nav-tab:hover{color:#2d3748;background:#f8fafc}
+.nav-tab.active{color:#00b894;border-bottom-color:#00b894;font-weight:600}
+
+/* ===== PAGES ===== */
+.page{display:none;max-width:1100px;margin:0 auto;padding:28px 28px 60px}
+.page.active{display:block}
+
+/* ===== FLOW BAR ===== */
+.flow-section{background:#fff;border-bottom:1px solid #e2e8f0;padding:18px 28px;overflow-x:auto}
+.flow-track{display:flex;align-items:center;min-width:700px}
+.flow-node{flex:1;text-align:center;padding:10px 6px;border:1.5px solid #e2e8f0;border-radius:8px;background:#f8fafc;cursor:pointer;transition:all 0.2s}
+.flow-node.active{background:#e8fdf6;border-color:#00b894;box-shadow:0 0 0 3px rgba(0,184,148,0.12)}
+.flow-node.done{background:#f0fdf4;border-color:#86efac}
+.fn-num{font-size:10px;font-weight:700;color:#00b894;margin-bottom:2px}
+.fn-label{font-size:11px;font-weight:600;color:#2d3748;line-height:1.3}
+.fn-code{font-size:10px;font-family:'Courier New',monospace;color:#718096;margin-top:3px;background:#edf2f7;border-radius:4px;display:inline-block;padding:1px 6px}
+.flow-arrow{font-size:18px;color:#a0aec0;padding:0 4px;flex-shrink:0}
+
+/* ===== STEP TABS ===== */
+.step-tabs{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;padding:0 0;overflow-x:auto}
+.step-tab{flex:1;padding:11px 8px;border:none;background:transparent;color:#718096;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;text-align:center;transition:all 0.2s;font-family:inherit;line-height:1.3}
+.step-tab:hover{color:#2d3748;background:#f8fafc}
+.step-tab.active{color:#00b894;border-bottom-color:#00b894;font-weight:600}
+.step-tab.done{color:#27ae60}
+.t-num{display:block;font-size:10px;opacity:0.6;font-weight:400}
+.step-section{display:none;padding:24px 0 0}
+.step-section.active{display:block}
+
+/* ===== INFO BAR ===== */
+.info-bar{background:#e8f8f4;border-left:3px solid #00b894;border-radius:0 8px 8px 0;padding:10px 16px;font-size:12.5px;color:#2d5a4e;margin-bottom:16px;line-height:1.6}
+.tcode{font-family:'Courier New',monospace;font-size:12px;background:#1a202c;color:#00e5c7;border-radius:4px;padding:1px 7px;font-weight:600}
+
+/* ===== CARD ===== */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px 24px;margin-bottom:16px}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #f0f4f8}
+.card-title{font-size:16px;font-weight:600;color:#1a202c}
+.card-sub{font-size:12px;color:#718096;margin-top:3px}
+
+/* ===== FORMS ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:#718096;font-weight:500}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#1a202c;background:#fff;transition:border-color 0.2s;font-family:inherit;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#00b894;box-shadow:0 0 0 3px rgba(0,184,148,0.1)}
+.field textarea{height:70px;resize:vertical}
+
+/* ===== TABLE ===== */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:10px 12px;background:#f8fafc;color:#718096;font-weight:500;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.data-table td{padding:10px 12px;border-bottom:1px solid #f0f4f8;color:#2d3748;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#fafbfc}
+.data-table input,.data-table select{padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;color:#1a202c;background:#fff}
+.recommended-row{background:#f0fdf8}
+.mono{font-family:'Courier New',monospace;font-size:12px;background:#f1f5f9;padding:2px 6px;border-radius:4px;color:#1a202c}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-approved{background:#d1fae5;color:#065f46}
+.badge-progress{background:#dbeafe;color:#1e40af}
+.badge-done{background:#d1fae5;color:#065f46}
+.badge-ref{background:#ede9fe;color:#5b21b6}
+
+/* ===== BUTTONS ===== */
+.btn{padding:10px 22px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#2d3748;transition:all 0.18s;font-family:inherit}
+.btn:hover{background:#f8fafc;border-color:#cbd5e0}
+.btn-primary{background:#00b894;color:#fff;border-color:#00b894}
+.btn-primary:hover{background:#00a07e;border-color:#00a07e}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+/* ===== RESULT CARD ===== */
+.result-card{display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:18px 22px;margin-bottom:16px}
+.result-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.result-title{font-size:15px;font-weight:600;color:#065f46}
+.result-sub{font-size:12px;color:#047857;margin-top:3px}
+.result-note{font-size:12.5px;color:#4a5568;line-height:1.6}
+
+/* ===== PO TOTALS ===== */
+.po-totals{margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.total-row{display:flex;gap:40px;font-size:13px;color:#4a5568}
+.total-row.grand{font-size:15px;font-weight:700;color:#1a202c;padding-top:6px;border-top:1px solid #e2e8f0}
+
+/* ===== MATCH BOX ===== */
+.match-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin:16px 0}
+.match-title{font-size:13px;font-weight:600;color:#2d3748;margin-bottom:12px}
+.match-result{text-align:center;color:#065f46;font-weight:600;font-size:13px;margin-top:12px;padding:8px;background:#d1fae5;border-radius:8px}
+
+/* ===== VENDOR SUMMARY ===== */
+.vendor-summary{background:#e8fdf6;border:1px solid #b2f5e4;border-radius:8px;padding:12px 16px;font-size:13px;color:#065f46;margin:14px 0}
+
+/* ===== SUMMARY GRID ===== */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.summary-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;text-align:center}
+.s-val{font-size:24px;font-weight:700;color:#00b894}
+.s-lbl{font-size:11px;color:#718096;margin-top:4px}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:28px}
+.tl-item{position:relative;padding-bottom:22px;display:flex;gap:14px}
+.tl-item::before{content:'';position:absolute;left:-21px;top:16px;width:1px;height:calc(100% - 10px);background:#e2e8f0}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:#00b894;border:2px solid #fff;box-shadow:0 0 0 2px #00b894;position:absolute;left:-26px;top:3px}
+.tl-body{flex:1}
+.tl-title{font-size:13px;font-weight:600;color:#1a202c}
+.tl-desc{font-size:12px;color:#4a5568;margin-top:3px;line-height:1.5}
+.tl-meta{font-size:11px;color:#00b894;margin-top:4px;font-family:'Courier New',monospace}
+
+/* ===== REFERENCE SECTIONS ===== */
+.sec-head{margin-bottom:1.5rem;padding-bottom:12px;border-bottom:1px solid #e2e8f0}
+.sec-head h2{font-size:20px;font-weight:600;color:#1a202c;margin-bottom:4px}
+.sec-head p{font-size:13px;color:#718096}
+.callout{border-left:3px solid #00b894;background:#e8fdf6;border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:#2d5a4e;margin-bottom:16px;line-height:1.7}
+
+/* ===== ACCORDION ===== */
+.accordion{margin-bottom:8px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;background:#fff;transition:background 0.15s}
+.accordion-header:hover{background:#f8fafc}
+.accordion-title{font-size:14px;font-weight:600;color:#1a202c}
+.accordion-meta{font-size:12px;color:#718096;margin-top:2px}
+.accordion-arrow{font-size:16px;color:#718096;transition:transform 0.2s;flex-shrink:0}
+.accordion.open .accordion-arrow{transform:rotate(180deg)}
+.accordion-body{display:none;padding:0 18px 16px;background:#fff;border-top:1px solid #f0f4f8}
+.accordion.open .accordion-body{display:block}
+.tcodes-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tcode-chip{font-family:'Courier New',monospace;font-size:11px;background:#1a202c;color:#00e5c7;border-radius:4px;padding:3px 8px}
+.issues-list{margin:10px 0 0;padding-left:18px}
+.issues-list li{font-size:12px;color:#e53e3e;margin-bottom:4px}
+.acct-entry{background:#1a202c;color:#e2e8f0;border-radius:8px;padding:12px 16px;font-family:'Courier New',monospace;font-size:12px;margin-top:10px;line-height:1.8}
+
+/* ===== CHECKLIST ===== */
+.cl-section{margin-bottom:20px}
+.cl-section-title{font-size:14px;font-weight:600;color:#1a202c;margin-bottom:10px;padding:8px 12px;background:#f8fafc;border-radius:8px;border-left:3px solid #00b894}
+.cl-item{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background 0.15s;font-size:13px;color:#2d3748;border:1px solid transparent}
+.cl-item:hover{background:#f8fafc;border-color:#e2e8f0}
+.cl-item.checked{background:#f0fdf4;border-color:#86efac;color:#065f46;text-decoration:line-through;opacity:0.7}
+.cl-check{width:18px;height:18px;border:2px solid #cbd5e0;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.15s;margin-top:1px}
+.cl-item.checked .cl-check{background:#00b894;border-color:#00b894;color:#fff}
+.cl-progress{background:#e2e8f0;border-radius:20px;height:8px;margin-bottom:20px;overflow:hidden}
+.cl-progress-bar{background:#00b894;height:100%;border-radius:20px;transition:width 0.3s}
+.cl-stats{display:flex;justify-content:space-between;font-size:12px;color:#718096;margin-bottom:6px}
+
+/* ===== FI SECTION ===== */
+.fi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.fi-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px}
+.fi-card-label{font-size:11px;font-family:'Courier New',monospace;color:#718096;margin-bottom:4px}
+.fi-card-val{font-size:15px;font-weight:600;color:#1a202c}
+
+/* ===== CONFIG ===== */
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.config-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px}
+.config-title{font-size:13px;font-weight:600;color:#1a202c;margin-bottom:4px}
+.config-path{font-size:11px;color:#718096;font-family:'Courier New',monospace;margin-bottom:10px}
+.config-items{padding-left:16px}
+.config-items li{font-size:12px;color:#4a5568;margin-bottom:4px;line-height:1.5}
+
+/* ===== OVERVIEW HERO ===== */
+.hero{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:28px;margin-bottom:20px}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:0.1em;color:#00b894;text-transform:uppercase;margin-bottom:10px;font-family:'Courier New',monospace}
+.hero h1{font-size:clamp(20px,3vw,30px);font-weight:700;color:#1a202c;line-height:1.25;margin-bottom:10px}
+.hero p{font-size:13px;color:#718096;max-width:680px;line-height:1.7}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pill{font-size:11px;font-family:'Courier New',monospace;padding:4px 12px;border-radius:4px;border:1px solid #e2e8f0;color:#4a5568;background:#f8fafc}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.overview-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px}
+.overview-card h4{font-size:13px;font-weight:600;color:#1a202c;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #f0f4f8}
+.overview-card ul{padding-left:16px}
+.overview-card ul li{font-size:12px;color:#4a5568;margin-bottom:5px;line-height:1.5}
+
+/* ===== MOVEMENT TYPES ===== */
+.mvt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.mvt-card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px}
+.mvt-num{font-size:20px;font-weight:700;color:#00b894;font-family:'Courier New',monospace}
+.mvt-name{font-size:13px;font-weight:600;color:#1a202c;margin:4px 0 2px}
+.mvt-desc{font-size:11px;color:#718096;line-height:1.4}
+
+/* ===== FOOTER ===== */
+.app-footer{text-align:center;padding:18px;font-size:12px;color:#a0aec0;border-top:1px solid #e2e8f0;background:#fff;margin-top:40px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:640px){
+  .form-grid,.overview-grid,.config-grid,.fi-grid{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:repeat(2,1fr)}
+  .top-header{padding:12px 16px}
+  .page{padding:16px}
+  .nav-bar{padding:0 12px}
+}
+
+/* ===== SEARCH ===== */
+.search-box{width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#1a202c;background:#fff;margin-bottom:16px;font-family:inherit}
+.search-box:focus{outline:none;border-color:#00b894;box-shadow:0 0 0 3px rgba(0,184,148,0.1)}
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="header-left">
+    <div class="logo">OT</div>
+    <div>
+      <div class="company-name">OrionTech Industries Pvt. Ltd.</div>
+      <div class="company-sub">SAP MM — Procure-to-Pay (P2P) Full Cycle</div>
+    </div>
+  </div>
+  <div class="user-badge">Badal Kumar Sahoo | CSE Dept | KIIT Project</div>
+</header>
+
+<!-- MAIN NAV -->
+<nav class="nav-bar">
+  <button class="nav-tab active" onclick="showPage('simulation',this)">&#9654; Simulation</button>
+  <button class="nav-tab" onclick="showPage('overview',this)">Overview</button>
+  <button class="nav-tab" onclick="showPage('transactions',this)">T-Codes (40+)</button>
+  <button class="nav-tab" onclick="showPage('movement',this)">Movement Types</button>
+  <button class="nav-tab" onclick="showPage('fi',this)">FI Integration</button>
+  <button class="nav-tab" onclick="showPage('release',this)">Release Strategy</button>
+  <button class="nav-tab" onclick="showPage('config',this)">Configuration</button>
+  <button class="nav-tab" onclick="showPage('checklist',this)">Checklist</button>
+</nav>
+
+<!-- =================== PAGE: SIMULATION =================== -->
+<div id="page-simulation" class="page active">
+
+  <!-- Flow Bar -->
+  <div class="flow-section" style="margin:0 -28px;padding:18px 28px">
+    <div class="flow-track">
+      <div class="flow-node active" id="fl0" onclick="goStep(0)"><div class="fn-num">1</div><div class="fn-label">Purchase Requisition</div><div class="fn-code">ME51N</div></div>
+      <div class="flow-arrow">&#8250;</div>
+      <div class="flow-node" id="fl1" onclick="goStep(1)"><div class="fn-num">2</div><div class="fn-label">RFQ &amp; Vendor</div><div class="fn-code">ME41</div></div>
+      <div class="flow-arrow">&#8250;</div>
+      <div class="flow-node" id="fl2" onclick="goStep(2)"><div class="fn-num">3</div><div class="fn-label">Purchase Order</div><div class="fn-code">ME21N</div></div>
+      <div class="flow-arrow">&#8250;</div>
+      <div class="flow-node" id="fl3" onclick="goStep(3)"><div class="fn-num">4</div><div class="fn-label">Goods Receipt</div><div class="fn-code">MIGO</div></div>
+      <div class="flow-arrow">&#8250;</div>
+      <div class="flow-node" id="fl4" onclick="goStep(4)"><div class="fn-num">5</div><div class="fn-label">Invoice Verify</div><div class="fn-code">MIRO</div></div>
+      <div class="flow-arrow">&#8250;</div>
+      <div class="flow-node" id="fl5" onclick="goStep(5)"><div class="fn-num">6</div><div class="fn-label">Payment</div><div class="fn-code">F110</div></div>
+    </div>
+  </div>
+
+  <!-- Step Tabs -->
+  <div class="step-tabs" style="margin:0 -28px">
+    <button class="step-tab active" onclick="goStep(0)"><span class="t-num">Step 1</span>PR Creation</button>
+    <button class="step-tab" onclick="goStep(1)"><span class="t-num">Step 2</span>RFQ &amp; Vendor</button>
+    <button class="step-tab" onclick="goStep(2)"><span class="t-num">Step 3</span>Purchase Order</button>
+    <button class="step-tab" onclick="goStep(3)"><span class="t-num">Step 4</span>Goods Receipt</button>
+    <button class="step-tab" onclick="goStep(4)"><span class="t-num">Step 5</span>Invoice Verify</button>
+    <button class="step-tab" onclick="goStep(5)"><span class="t-num">Step 6</span>Payment &amp; Close</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-section active" id="sc0">
+    <div class="info-bar"><strong>SAP T-Code:</strong> <span class="tcode">ME51N</span> — Create Purchase Requisition &nbsp;|&nbsp; Approval: <span class="tcode">ME54N</span> &nbsp;|&nbsp; Collective release: <span class="tcode">ME55</span></div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Purchase Requisition Form</div><div class="card-sub">Document Type: NB (Standard) &nbsp;|&nbsp; Company Code: ORIT &nbsp;|&nbsp; Org: OrionTech Industries Pvt. Ltd.</div></div><span class="badge badge-pending">Draft</span></div>
+      <div class="form-grid">
+        <div class="field"><label>Material Number</label><input type="text" id="pr-mat" value="MAT-10045" /></div>
+        <div class="field"><label>Material Description</label><input type="text" id="pr-desc" value="Laptop Core i7 16GB RAM" /></div>
+        <div class="field"><label>Quantity</label><input type="number" id="pr-qty" value="10" min="1" /></div>
+        <div class="field"><label>Unit of Measure</label><select><option>EA</option><option>KG</option><option>PC</option><option>BOX</option></select></div>
+        <div class="field"><label>Required Delivery Date</label><input type="date" value="2025-06-15" /></div>
+        <div class="field"><label>Plant / Storage Location</label><input type="text" value="KIIT-001 / SL01" /></div>
+        <div class="field"><label>Purchasing Group</label><input type="text" value="PG-IT (Information Technology)" /></div>
+        <div class="field"><label>Account Assignment</label><select><option>Cost Center — CC-IT-01</option><option>Asset</option><option>Project</option></select></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>Requisitioner Remarks</label><textarea>Urgent requirement for new employee onboarding — Q2 2025 batch. 10 units required for the new joinees in the IT department.</textarea></div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="submitPR()">Save &amp; Submit PR &#8250;</button></div>
+    </div>
+    <div class="result-card" id="pr-result">
+      <div class="result-header"><div><div class="result-title">&#10003; Purchase Requisition Created Successfully</div><div class="result-sub">PR Number: <strong>PR-2025-0041</strong> &nbsp;|&nbsp; Date: 20-May-2025 &nbsp;|&nbsp; Requester: Rahul Sharma</div></div><span class="badge badge-approved">Submitted</span></div>
+      <p class="result-note">Manager approves in <span class="tcode">ME54N</span>. Once approved, Purchasing Dept converts to RFQ using <span class="tcode">ME57</span>.</p>
+      <div class="form-actions"><button class="btn btn-primary" onclick="goStep(1)">Proceed to RFQ &amp; Vendor &#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-section" id="sc1">
+    <div class="info-bar"><strong>SAP T-Codes:</strong> <span class="tcode">ME41</span> Create RFQ &nbsp;|&nbsp; <span class="tcode">ME47</span> Maintain Quotation &nbsp;|&nbsp; <span class="tcode">ME49</span> Price Comparison List &nbsp;|&nbsp; <span class="tcode">ME4S</span> RFQ by Vendor</div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Request for Quotation (RFQ)</div><div class="card-sub">Reference PR: PR-2025-0041 &nbsp;|&nbsp; RFQ Doc Type: AN &nbsp;|&nbsp; Number range: 60xxxxxxxx</div></div></div>
+      <table class="data-table">
+        <thead><tr><th>Select</th><th>Vendor Name</th><th>Vendor ID</th><th>Unit Price (INR)</th><th>Total (10 units)</th><th>Delivery Days</th><th>Rating</th></tr></thead>
+        <tbody>
+          <tr><td><input type="radio" name="vendor" value="0" onchange="selectVendor(0)" /></td><td>TechSource Pvt Ltd</td><td>V-1001</td><td>&#8377;72,000</td><td>&#8377;7,20,000</td><td>7 days</td><td>&#9733;&#9733;&#9733;&#9733;&#9734;</td></tr>
+          <tr class="recommended-row"><td><input type="radio" name="vendor" value="1" onchange="selectVendor(1)" checked /></td><td>GlobalIT Supplies <span class="badge badge-approved" style="font-size:10px;margin-left:6px">Best Price</span></td><td>V-1002</td><td>&#8377;68,500</td><td>&#8377;6,85,000</td><td>10 days</td><td>&#9733;&#9733;&#9733;&#9733;&#9733;</td></tr>
+          <tr><td><input type="radio" name="vendor" value="2" onchange="selectVendor(2)" /></td><td>Rapid Systems Co.</td><td>V-1003</td><td>&#8377;74,200</td><td>&#8377;7,42,000</td><td>5 days</td><td>&#9733;&#9733;&#9733;&#9734;&#9734;</td></tr>
+        </tbody>
+      </table>
+      <div class="vendor-summary" id="vendor-note"><strong>Selected:</strong> GlobalIT Supplies (V-1002) — Lowest price &#8377;68,500 &times; 10 units = &#8377;6,85,000. Delivery in 10 days. Rating: 5/5 stars.</div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="goStep(2)">Raise Purchase Order &#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-section" id="sc2">
+    <div class="info-bar"><strong>SAP T-Code:</strong> <span class="tcode">ME21N</span> — Create Purchase Order &nbsp;|&nbsp; Change: <span class="tcode">ME22N</span> &nbsp;|&nbsp; Release: <span class="tcode">ME29N</span> &nbsp;|&nbsp; Print: <span class="tcode">ME9F</span></div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Purchase Order</div><div class="card-sub">Doc Type: NB &nbsp;|&nbsp; Vendor: GlobalIT Supplies (V-1002) &nbsp;|&nbsp; Ref PR: PR-2025-0041</div></div><span class="badge badge-pending">Draft</span></div>
+      <div class="form-grid">
+        <div class="field"><label>PO Date</label><input type="date" value="2025-05-20" /></div>
+        <div class="field"><label>Delivery Date</label><input type="date" value="2025-05-30" /></div>
+        <div class="field"><label>Payment Terms</label><select><option>Net 30 (Z030)</option><option>Net 45 (Z045)</option><option>Net 60 (Z060)</option></select></div>
+        <div class="field"><label>Currency</label><select><option>INR</option><option>USD</option><option>EUR</option></select></div>
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead><tr><th>Item</th><th>Material</th><th>Description</th><th>Qty</th><th>UoM</th><th>Unit Price</th><th>Net Value</th></tr></thead>
+        <tbody><tr><td>10</td><td>MAT-10045</td><td>Laptop Core i7 16GB RAM</td><td>10</td><td>EA</td><td>&#8377;68,500</td><td>&#8377;6,85,000</td></tr></tbody>
+      </table>
+      <div class="po-totals">
+        <div class="total-row"><span>Subtotal:</span><span>&#8377;6,85,000</span></div>
+        <div class="total-row"><span>GST (18%):</span><span>&#8377;1,23,300</span></div>
+        <div class="total-row grand"><span>Grand Total:</span><span>&#8377;8,08,300</span></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="submitPO()">Release &amp; Send PO &#8250;</button></div>
+    </div>
+    <div class="result-card" id="po-result">
+      <div class="result-header"><div><div class="result-title">&#10003; PO Released to Vendor</div><div class="result-sub">PO Number: <strong>PO-4500012345</strong> &nbsp;|&nbsp; Vendor: GlobalIT Supplies &nbsp;|&nbsp; Total: &#8377;8,08,300</div></div><span class="badge badge-approved">Released</span></div>
+      <p class="result-note">No FI posting on PO creation. A commitment is created in CO/FM. Vendor receives PO output via <span class="tcode">ME9F</span> (email/print/EDI).</p>
+      <div class="form-actions"><button class="btn btn-primary" onclick="goStep(3)">Record Goods Receipt &#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-section" id="sc3">
+    <div class="info-bar"><strong>SAP T-Code:</strong> <span class="tcode">MIGO</span> — Goods Receipt against PO &nbsp;|&nbsp; Movement Type: <span class="tcode">101</span> &nbsp;|&nbsp; Display: <span class="tcode">MB03</span> &nbsp;|&nbsp; Stock: <span class="tcode">MMBE</span></div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Goods Receipt (GR)</div><div class="card-sub">Reference PO: PO-4500012345 &nbsp;|&nbsp; Delivery Challan: DC-9812 &nbsp;|&nbsp; Movement Type: 101</div></div><span class="badge badge-progress">In Progress</span></div>
+      <div class="form-grid">
+        <div class="field"><label>GR Date</label><input type="date" value="2025-05-30" /></div>
+        <div class="field"><label>Delivery Challan No.</label><input type="text" value="DC-9812" /></div>
+        <div class="field"><label>Bill of Lading</label><input type="text" value="BOL-20250530" /></div>
+        <div class="field"><label>Posting Date</label><input type="date" value="2025-05-30" /></div>
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead><tr><th>Material</th><th>PO Qty</th><th>Received Qty</th><th>Storage Loc</th><th>Batch No</th><th>Condition</th></tr></thead>
+        <tbody><tr>
+          <td>Laptop Core i7 16GB</td><td>10 EA</td>
+          <td><input type="number" value="10" min="1" max="10" style="width:65px" /></td>
+          <td>SL01</td><td>BAT-2025-05</td>
+          <td><select><option>Good Condition</option><option>Partially Damaged</option><option>Rejected</option></select></td>
+        </tr></tbody>
+      </table>
+      <div class="acct-entry">Accounting Entry on GR posting:<br>Dr &nbsp;Stock Account (BSX) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8377;6,85,000<br>Cr &nbsp;GR/IR Clearing Acct (WRX) &nbsp;&#8377;6,85,000</div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="submitGR()">Post Goods Receipt &#8250;</button></div>
+    </div>
+    <div class="result-card" id="gr-result">
+      <div class="result-header"><div><div class="result-title">&#10003; Goods Receipt Posted</div><div class="result-sub">GR Document: <strong>GR-5000023456</strong> &nbsp;|&nbsp; Material Doc posted &nbsp;|&nbsp; Stock updated in Plant KIIT-001 / SL01</div></div><span class="badge badge-done">Completed</span></div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="goStep(4)">Process Vendor Invoice &#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-section" id="sc4">
+    <div class="info-bar"><strong>SAP T-Code:</strong> <span class="tcode">MIRO</span> — Logistics Invoice Verification &nbsp;|&nbsp; Park: <span class="tcode">MIR7</span> &nbsp;|&nbsp; Release blocked: <span class="tcode">MRBR</span> &nbsp;|&nbsp; Cancel: <span class="tcode">MR8M</span></div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Vendor Invoice Verification (3-Way Match)</div><div class="card-sub">Invoice from GlobalIT Supplies against PO-4500012345 &nbsp;|&nbsp; LIV Doc Type: RE</div></div></div>
+      <div class="form-grid">
+        <div class="field"><label>Invoice Date</label><input type="date" value="2025-06-01" /></div>
+        <div class="field"><label>Vendor Invoice Number</label><input type="text" value="INV-GIT-20250601" /></div>
+        <div class="field"><label>Base Amount (INR)</label><input type="text" value="6,85,000" /></div>
+        <div class="field"><label>GST Amount (18%)</label><input type="text" value="1,23,300" /></div>
+      </div>
+      <div class="match-box">
+        <div class="match-title">3-Way Match Verification (PO + GR + Invoice)</div>
+        <table class="data-table">
+          <thead><tr><th>Check</th><th>Purchase Order</th><th>Goods Receipt</th><th>Vendor Invoice</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Quantity</td><td>10 EA</td><td>10 EA</td><td>10 EA</td><td><span class="badge badge-approved">&#10003; Match</span></td></tr>
+            <tr><td>Unit Price</td><td>&#8377;68,500</td><td>—</td><td>&#8377;68,500</td><td><span class="badge badge-approved">&#10003; Match</span></td></tr>
+            <tr><td>Vendor Code</td><td>V-1002</td><td>V-1002</td><td>V-1002</td><td><span class="badge badge-approved">&#10003; Match</span></td></tr>
+            <tr><td>GST Rate</td><td>18%</td><td>—</td><td>18%</td><td><span class="badge badge-approved">&#10003; Match</span></td></tr>
+          </tbody>
+        </table>
+        <div class="match-result">&#10003; All checks passed — Invoice approved for payment processing</div>
+      </div>
+      <div class="acct-entry">Accounting Entry on MIRO posting:<br>Dr &nbsp;GR/IR Clearing Acct (WRX) &nbsp;&#8377;6,85,000<br>Dr &nbsp;GST Input Tax Acct &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8377;1,23,300<br>Cr &nbsp;Vendor Account (KBS) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8377;8,08,300</div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="submitInvoice()">Post &amp; Approve Invoice &#8250;</button></div>
+    </div>
+    <div class="result-card" id="inv-result">
+      <div class="result-header"><div><div class="result-title">&#10003; Invoice Verified &amp; Posted</div><div class="result-sub">FI Doc: <strong>FI-9100034567</strong> &nbsp;|&nbsp; 3-way match cleared &nbsp;|&nbsp; Due: 30-Jun-2025</div></div><span class="badge badge-done">Verified</span></div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="goStep(5)">Process Payment &#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step-section" id="sc5">
+    <div class="info-bar"><strong>SAP T-Code:</strong> <span class="tcode">F110</span> — Automatic Payment Program &nbsp;|&nbsp; Manual: <span class="tcode">F-53</span> &nbsp;|&nbsp; Vendor items: <span class="tcode">FBL1N</span> &nbsp;|&nbsp; Balance: <span class="tcode">FK10N</span></div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Payment Processing</div><div class="card-sub">Vendor: GlobalIT Supplies (V-1002) &nbsp;|&nbsp; Outstanding: &#8377;8,08,300</div></div></div>
+      <div class="form-grid">
+        <div class="field"><label>Payment Date</label><input type="date" value="2025-06-30" /></div>
+        <div class="field"><label>Payment Method</label><select><option>NEFT</option><option>RTGS</option><option>Cheque</option></select></div>
+        <div class="field"><label>House Bank</label><input type="text" value="SBI — Main Branch (SBIN)" /></div>
+        <div class="field"><label>Bank Account ID</label><input type="text" value="ORIT-SBI-004512" /></div>
+        <div class="field"><label>Payment Amount (INR)</label><input type="text" value="8,08,300" /></div>
+        <div class="field"><label>Reference Invoice</label><input type="text" value="INV-GIT-20250601" /></div>
+      </div>
+      <div class="acct-entry">Accounting Entry on F110 payment:<br>Dr &nbsp;Vendor Account &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#8377;8,08,300<br>Cr &nbsp;Bank Clearing Acct &nbsp;&nbsp;&#8377;8,08,300</div>
+      <div class="form-actions"><button class="btn btn-primary" onclick="submitPayment()">Execute Payment &#8250;</button></div>
+    </div>
+    <div id="pay-result" style="display:none">
+      <div class="summary-grid">
+        <div class="summary-card"><div class="s-val">6</div><div class="s-lbl">Steps Completed</div></div>
+        <div class="summary-card"><div class="s-val">&#8377;8.08L</div><div class="s-lbl">Total Paid</div></div>
+        <div class="summary-card"><div class="s-val">100%</div><div class="s-lbl">3-Way Match</div></div>
+        <div class="summary-card"><div class="s-val">Closed</div><div class="s-lbl">Cycle Status</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">P2P Cycle — Complete Audit Trail</div><span class="badge badge-done">Cycle Closed</span></div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">Purchase Requisition Created</div><div class="tl-desc">PR-2025-0041 raised by Rahul Sharma (IT Dept) for 10 units Laptop Core i7</div><div class="tl-meta">T-Code: ME51N &nbsp;|&nbsp; 20-May-2025</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">RFQ Issued &amp; Vendor Selected</div><div class="tl-desc">3 vendors quoted. GlobalIT Supplies selected — lowest bid &#8377;68,500/unit, 5-star rating</div><div class="tl-meta">T-Code: ME41, ME47, ME49 &nbsp;|&nbsp; 21-May-2025</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">Purchase Order Released</div><div class="tl-desc">PO-4500012345 sent to GlobalIT Supplies. Total &#8377;8,08,300 incl. 18% GST</div><div class="tl-meta">T-Code: ME21N &nbsp;|&nbsp; 22-May-2025</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">Goods Receipt Posted</div><div class="tl-desc">10 units received in good condition. GR-5000023456 posted. Stock updated in SL01</div><div class="tl-meta">T-Code: MIGO (Mvt 101) &nbsp;|&nbsp; 30-May-2025</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">Invoice Verified — 3-Way Match</div><div class="tl-desc">INV-GIT-20250601 matched against PO + GR. FI document FI-9100034567 posted</div><div class="tl-meta">T-Code: MIRO &nbsp;|&nbsp; 01-Jun-2025</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="tl-title">Payment Executed — Cycle Closed</div><div class="tl-desc">&#8377;8,08,300 transferred via NEFT to GlobalIT Supplies. Vendor account cleared in full</div><div class="tl-meta">T-Code: F110 &nbsp;|&nbsp; 30-Jun-2025</div></div></div>
+        </div>
+        <div class="form-actions" style="margin-top:1.5rem"><button class="btn" onclick="resetAll()">&#8635; Restart P2P Cycle</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: OVERVIEW =================== -->
+<div id="page-overview" class="page">
+  <div class="hero">
+    <div class="hero-label">KIIT University — SAP MM Project</div>
+    <h1>Procure-to-Pay (P2P) — Complete Reference</h1>
+    <p>End-to-end procurement cycle from Purchase Requisition to Vendor Payment. Covers all 7 process steps, 40+ T-Codes, document flow, movement types, FI account determination, and configuration.</p>
+    <div class="hero-pills">
+      <span class="pill">7 Process Steps</span><span class="pill">40+ T-Codes</span><span class="pill">SAP MM + FI</span>
+      <span class="pill">3-Way Match</span><span class="pill">OrionTech Industries</span><span class="pill">KIIT 2025</span>
+    </div>
+  </div>
+  <div class="overview-grid">
+    <div class="overview-card"><h4>Core Process Steps</h4><ul>
+      <li>1. Purchase Requisition (PR) — ME51N</li><li>2. Source determination &amp; RFQ — ME41</li>
+      <li>3. Vendor quotation comparison — ME49</li><li>4. Purchase Order (PO) — ME21N</li>
+      <li>5. Goods Receipt (GR) — MIGO Mvmt 101</li><li>6. Invoice Verification — MIRO</li>
+      <li>7. Vendor Payment — F110 / F-53</li>
+    </ul></div>
+    <div class="overview-card"><h4>Key Integration Points</h4><ul>
+      <li>MM &#8594; FI: Auto accounting on GR (MIGO)</li><li>MM &#8594; FI: Auto accounting on MIRO</li>
+      <li>MM &#8594; CO: Commitment on PO creation</li><li>MM &#8594; WM: Stock update on GR</li>
+      <li>FI &#8594; Bank: DME/SEPA file on F110</li><li>GR/IR clearing: F.13 / F13E</li>
+    </ul></div>
+    <div class="overview-card"><h4>Master Data Required</h4><ul>
+      <li>Vendor Master — XK01 (all views)</li><li>Material Master — MM01</li>
+      <li>Purchasing Info Record — ME11</li><li>Source List — ME01</li>
+      <li>G/L Accounts — FS00</li><li>Cost Center — KS01</li>
+    </ul></div>
+    <div class="overview-card"><h4>Company Details (Fictitious)</h4><ul>
+      <li>Company: OrionTech Industries Pvt. Ltd.</li><li>Company Code: ORIT</li>
+      <li>Plant: KIIT-001</li><li>Purchasing Org: PO-ORIT</li>
+      <li>Storage Location: SL01</li><li>Industry: Information Technology</li>
+    </ul></div>
+  </div>
+</div>
+
+<!-- =================== PAGE: TRANSACTIONS =================== -->
+<div id="page-transactions" class="page">
+  <div class="sec-head"><h2>Transaction Codes (T-Codes)</h2><p>All key T-Codes used throughout the P2P cycle — grouped by functional area.</p></div>
+  <input class="search-box" type="text" id="tcode-search" placeholder="Search T-Codes... (e.g. ME21N, Invoice, Vendor)" oninput="filterTcodes()" />
+  <div style="overflow-x:auto"><table class="data-table" id="tcode-table">
+    <thead><tr><th>T-Code</th><th>Description</th><th>Area</th><th>Typical User</th><th>Notes</th></tr></thead>
+    <tbody id="tcode-tbody"></tbody>
+  </table></div>
+</div>
+
+<!-- =================== PAGE: MOVEMENT TYPES =================== -->
+<div id="page-movement" class="page">
+  <div class="sec-head"><h2>Movement Types — Inventory Management</h2><p>Every goods movement in MIGO is controlled by a 3-digit movement type. Configured via <span class="tcode">OMJJ</span>.</p></div>
+  <div class="callout">Movement types determine: stock type affected, account keys for FI posting, print output, and whether reversal is allowed. The most important for P2P is <strong>101</strong> (GR for PO).</div>
+  <div class="mvt-grid" id="mvt-cards"></div>
+  <div class="sec-head" style="margin-top:20px"><h2>Movement Type — Accounting Impact</h2><p>FI postings generated by each movement type via OBYC account determination.</p></div>
+  <div style="overflow-x:auto"><table class="data-table" id="mvt-table">
+    <thead><tr><th>Mvmt</th><th>Name</th><th>Stock Impact</th><th>Debit</th><th>Credit</th><th>PO Ref Required</th></tr></thead>
+    <tbody id="mvt-tbody"></tbody>
+  </table></div>
+</div>
+
+<!-- =================== PAGE: FI INTEGRATION =================== -->
+<div id="page-fi" class="page">
+  <div class="sec-head"><h2>FI Integration &amp; Account Determination</h2><p>Every MM transaction that has a financial impact auto-posts to FI via OBYC account determination.</p></div>
+  <div class="fi-grid">
+    <div class="fi-card"><div class="fi-card-label">Account Determination T-Code</div><div class="fi-card-val">OBYC</div></div>
+    <div class="fi-card"><div class="fi-card-label">GR/IR Clearing Key</div><div class="fi-card-val">WRX</div></div>
+    <div class="fi-card"><div class="fi-card-label">Stock Account Key</div><div class="fi-card-val">BSX</div></div>
+    <div class="fi-card"><div class="fi-card-label">Vendor Account Key</div><div class="fi-card-val">KBS</div></div>
+    <div class="fi-card"><div class="fi-card-label">Price Difference Key</div><div class="fi-card-val">PRD</div></div>
+    <div class="fi-card"><div class="fi-card-label">GR/IR Auto Clear</div><div class="fi-card-val">F.13</div></div>
+  </div>
+  <div class="callout"><strong>Key principle:</strong> The GR/IR clearing account (WRX) acts as a bridge between MM and FI. GR credits WRX; MIRO debits WRX. After both are posted, the net balance in WRX = 0 (cleared via F.13).</div>
+  <div style="overflow-x:auto"><table class="data-table">
+    <thead><tr><th>Event</th><th>T-Code</th><th>Debit Account</th><th>Credit Account</th><th>OBYC Key</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>GR for standard PO</td><td class="mono">MIGO 101</td><td>Stock (BSX)</td><td>GR/IR Clearing (WRX)</td><td class="mono">BSX/WRX</td><td>At GR qty &times; PO price</td></tr>
+      <tr><td>GR for cost-centre PO</td><td class="mono">MIGO 101</td><td>Cost Ctr Expense (GBB-VBR)</td><td>GR/IR Clearing (WRX)</td><td class="mono">GBB/WRX</td><td>No stock — expensed directly</td></tr>
+      <tr><td>Vendor Invoice (MIRO)</td><td class="mono">MIRO</td><td>GR/IR Clearing (WRX)</td><td>Vendor Account (KBS)</td><td class="mono">WRX/KBS</td><td>3-way match must pass</td></tr>
+      <tr><td>Price difference (std price)</td><td class="mono">MIRO</td><td>Price Difference (PRD)</td><td>Vendor Account (KBS)</td><td class="mono">PRD/KBS</td><td>Invoice price &ne; PO price</td></tr>
+      <tr><td>Vendor Payment</td><td class="mono">F110</td><td>Vendor Account</td><td>Bank Clearing Acct</td><td>—</td><td>Vendor account cleared</td></tr>
+      <tr><td>GR/IR Auto-clearing</td><td class="mono">F.13</td><td>GR/IR Clearing (WRX)</td><td>GR/IR Clearing (WRX)</td><td class="mono">AKO</td><td>Net any differences to AKO</td></tr>
+      <tr><td>Return to vendor (122)</td><td class="mono">MIGO 122</td><td>GR/IR Clearing (WRX)</td><td>Stock (BSX)</td><td class="mono">WRX/BSX</td><td>Reversal of GR</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- =================== PAGE: RELEASE STRATEGY =================== -->
+<div id="page-release" class="page">
+  <div class="sec-head"><h2>Release (Approval) Strategy</h2><p>SAP uses a classification-based release strategy for PR and PO approval. Path: SPRO &#8594; MM &#8594; Purchasing &#8594; PR &#8594; Release Procedure.</p></div>
+  <div class="callout">The release strategy uses the <strong>Classification system</strong> (not workflow). Characteristics like total value, plant, and purchasing group are assigned to a class linked to a release strategy defining who approves at each step.</div>
+  <div class="overview-grid">
+    <div class="overview-card"><h4>Release Strategy Components</h4><ul>
+      <li><strong>Release group</strong> — groups strategies (e.g. for PR, for PO)</li>
+      <li><strong>Release codes</strong> — individual approver codes (01=Buyer, 02=Manager)</li>
+      <li><strong>Release indicators</strong> — status (blocked, released, final release)</li>
+      <li><strong>Release prerequisite</strong> — defines approval sequence</li>
+      <li><strong>Release characteristics</strong> — criteria like value, plant</li>
+    </ul></div>
+    <div class="overview-card"><h4>Key T-Codes for Release</h4><ul>
+      <li>ME54N — Release individual PR</li><li>ME55 — Collective release of PRs</li>
+      <li>ME28 — Release PO (collective)</li><li>ME29N — Release PO (individual)</li>
+      <li>CT04 — Define characteristics</li><li>CL02 — Create class (type 032)</li>
+    </ul></div>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-title">Typical 2-Level PR Release Strategy (by value)</div></div>
+    <table class="data-table">
+      <thead><tr><th>Step</th><th>Release Code</th><th>Approver</th><th>Condition</th></tr></thead>
+      <tbody>
+        <tr><td>Step 01</td><td class="mono">01</td><td>Buyer</td><td>All PRs (no value limit)</td></tr>
+        <tr><td>Step 02</td><td class="mono">02</td><td>Manager</td><td>Total value &gt; &#8377;1,00,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-title">Configuration Steps in SPRO</div></div>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Step</th><th>Menu Path (SPRO)</th><th>T-Code</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Define characteristics</td><td>MM &#8594; Purch &#8594; PR &#8594; Release Procedure &#8594; Define Characteristics</td><td class="mono">CT04</td></tr>
+        <tr><td>2</td><td>Create class (type 032)</td><td>...&#8594; Define Classes</td><td class="mono">CL02</td></tr>
+        <tr><td>3</td><td>Define release groups</td><td>...&#8594; Set Up Procedure &#8594; Define Release Groups</td><td class="mono">SPRO</td></tr>
+        <tr><td>4</td><td>Define release codes</td><td>...&#8594; Define Release Codes</td><td class="mono">SPRO</td></tr>
+        <tr><td>5</td><td>Define release indicators</td><td>...&#8594; Define Release Indicators</td><td class="mono">SPRO</td></tr>
+        <tr><td>6</td><td>Define release strategies</td><td>...&#8594; Define Release Strategies</td><td class="mono">SPRO</td></tr>
+        <tr><td>7</td><td>Assign classification</td><td>...&#8594; Check Release Strategies</td><td class="mono">CL24N</td></tr>
+        <tr><td>8</td><td>Test determination</td><td>Use ME51N &#8594; save &#8594; check release tab</td><td class="mono">ME54N</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================== PAGE: CONFIGURATION =================== -->
+<div id="page-config" class="page">
+  <div class="sec-head"><h2>SAP MM Configuration</h2><p>Key SPRO configuration steps for setting up the P2P cycle in a new system.</p></div>
+  <div class="config-grid" id="config-grid"></div>
+</div>
+
+<!-- =================== PAGE: CHECKLIST =================== -->
+<div id="page-checklist" class="page">
+  <div class="sec-head"><h2>P2P Implementation Checklist</h2><p>Click items to mark as complete. Track your project progress.</p></div>
+  <div class="cl-stats"><span id="cl-stat-text">0 of 0 items completed</span><span id="cl-pct">0%</span></div>
+  <div class="cl-progress"><div class="cl-progress-bar" id="cl-bar" style="width:0%"></div></div>
+  <div id="checklist-container"></div>
+</div>
+
+<footer class="app-footer">
+  KIIT University — SAP MM Project &nbsp;|&nbsp; Procure-to-Pay (P2P) Simulation &nbsp;|&nbsp; OrionTech Industries Pvt. Ltd. &nbsp;|&nbsp; 2025
+</footer>
+
+<script>
+// =================== DATA ===================
+
+var tcodeData = [
+  ["ME51N","Create Purchase Requisition","Purchasing","Requisitioner","Main PR creation in Enjoy interface"],
+  ["ME52N","Change Purchase Requisition","Purchasing","Buyer","Modify qty, date, account assignment"],
+  ["ME53N","Display Purchase Requisition","Purchasing","Any","Read-only view of PR"],
+  ["ME54N","Release (Approve) PR","Purchasing","Approver","Individual release with release codes"],
+  ["ME55","Collective Release of PRs","Purchasing","Manager","Bulk approval of multiple PRs"],
+  ["ME5A","PR List by Material","Purchasing","Buyer","Monitor open PRs by material"],
+  ["ME56","Assign Source to PR","Purchasing","Buyer","Source determination step"],
+  ["ME57","Assign and Process PR","Purchasing","Buyer","Source assign + convert to PO"],
+  ["ME41","Create RFQ","Purchasing","Buyer","Send bid invitations to vendors"],
+  ["ME47","Maintain Quotation","Purchasing","Buyer","Enter vendor quotation prices"],
+  ["ME49","Price Comparison List","Purchasing","Buyer","Compare vendor quotes side by side"],
+  ["ME4S","RFQ by Vendor","Purchasing","Buyer","List RFQs per vendor"],
+  ["ME21N","Create Purchase Order","Purchasing","Buyer","Primary PO creation (Enjoy interface)"],
+  ["ME22N","Change Purchase Order","Purchasing","Buyer","Modify open PO lines/header"],
+  ["ME23N","Display Purchase Order","Purchasing","Any","Read-only PO view; start of document flow"],
+  ["ME28","Release PO (collective)","Purchasing","Manager","Approve POs in bulk"],
+  ["ME29N","Release PO (individual)","Purchasing","Manager","Approve single PO"],
+  ["ME9F","Print / Output PO","Purchasing","Buyer","Manual output trigger for PO (email/print/EDI)"],
+  ["ME2M","PO List by Material","Purchasing","Buyer","Monitor POs per material"],
+  ["ME2L","PO List by Vendor","Purchasing","Buyer","Monitor POs per vendor"],
+  ["MEMASSPO","Mass PO Maintenance","Purchasing","Buyer","Change multiple PO fields at once"],
+  ["MIGO","Goods Receipt / Issue","Inventory Mgmt","Warehouse","Universal goods movement transaction"],
+  ["MB03","Display Material Document","Inventory Mgmt","Warehouse","View GR/GI document details"],
+  ["MMBE","Stock Overview","Inventory Mgmt","Planner","View current stock levels all storage locs"],
+  ["MB52","Warehouse Stocks List","Inventory Mgmt","Planner","Unrestricted / blocked / QI stock list"],
+  ["MB51","Material Document List","Inventory Mgmt","Warehouse","All movements for a material"],
+  ["MIRO","Logistics Invoice Verification","Invoice Verif.","AP Clerk","Enter vendor invoice against PO"],
+  ["MIR7","Park Invoice","Invoice Verif.","AP Clerk","Hold invoice for review before posting"],
+  ["MIR4","Display Invoice Document","Invoice Verif.","Any","Read-only LIV document view"],
+  ["MRBR","Release Blocked Invoices","Invoice Verif.","AP Clerk","Unblock invoices after tolerance review"],
+  ["MR8M","Cancel Invoice Document","Invoice Verif.","AP Clerk","Reverse a posted invoice"],
+  ["MRRL","ERS — Auto Invoice","Invoice Verif.","AP Clerk","Auto-create invoice on GR (ERS vendor)"],
+  ["F110","Automatic Payment Program","FI-AP","AP Manager","Scheduled vendor payment run with DME file"],
+  ["F-53","Manual Outgoing Payment","FI-AP","AP Clerk","Post individual vendor payment manually"],
+  ["FBL1N","Vendor Line Items","FI-AP","AP Clerk","Open / cleared items per vendor account"],
+  ["FK10N","Vendor Balance","FI-AP","AP Clerk","Balance display per company code"],
+  ["F.13","Automatic GR/IR Clearing","FI-AP","AP Clerk","Clear matched GR/IR pairs automatically"],
+  ["XK01","Create Vendor Master","Master Data","Admin","Create vendor in all views (central)"],
+  ["MM01","Create Material Master","Master Data","Admin","Create material in all org levels"],
+  ["ME11","Purchasing Info Record","Master Data","Buyer","Price and delivery terms per vendor-material"],
+  ["ME01","Maintain Source List","Master Data","Buyer","Valid sources per plant-material combination"],
+  ["OBYC","Account Determination","Customizing","FI Consultant","Map valuation classes to G/L accounts"],
+  ["OMRX","Invoice Tolerance Config","Customizing","MM Consultant","Set LIV tolerance keys (BD, PP, etc.)"],
+  ["OMJJ","Movement Type Config","Customizing","MM Consultant","Customise movement types"],
+  ["FBZP","Payment Program Config","Customizing","FI Consultant","House bank, payment methods, variants"],
+];
+
+var mvtCards = [
+  {num:"101",name:"GR for PO",desc:"Goods receipt against purchase order. Most common MM movement."},
+  {num:"102",name:"GR Reversal",desc:"Cancellation of movement type 101 (reverse GR for PO)."},
+  {num:"103",name:"GR to Blocked Stock",desc:"GR into quality inspection / blocked stock before acceptance."},
+  {num:"105",name:"Release Blocked Stock",desc:"Transfer from quality/blocked to unrestricted use stock."},
+  {num:"122",name:"Return to Vendor",desc:"Goods returned to vendor — references original GR material doc."},
+  {num:"161",name:"GR Returns PO",desc:"Return delivery with reference to purchase order."},
+  {num:"201",name:"GI to Cost Centre",desc:"Goods issue to a cost centre — consumption posting."},
+  {num:"261",name:"GI to Prod Order",desc:"Component withdrawal for production (PP integration)."},
+  {num:"301",name:"Plant Transfer",desc:"Stock transfer between two plants in one step."},
+  {num:"501",name:"GR without PO",desc:"Receive goods without a purchase order reference."},
+  {num:"551",name:"Scrapping",desc:"Write off unusable stock — Dr scrap expense / Cr stock."},
+];
+
+var mvtTable = [
+  ["101","GR for PO","Unrestricted +","Stock (BSX) Dr","GR/IR (WRX) Cr","Yes — PO required"],
+  ["102","Reverse GR (101)","Unrestricted −","GR/IR (WRX) Dr","Stock (BSX) Cr","Yes — Mat doc ref"],
+  ["103","GR → Blocked stock","Blocked stock +","No FI posting","—","Yes — PO required"],
+  ["105","Release blocked → unrestricted","Unrestricted +, Blocked −","Stock (BSX) Dr","GR/IR (WRX) Cr","No"],
+  ["122","Return to vendor","Unrestricted −","GR/IR (WRX) Dr","Stock (BSX) Cr","Yes — GR mat doc"],
+  ["201","GI to cost centre","Unrestricted −","Cost ctr (GBB) Dr","Stock (BSX) Cr","No"],
+  ["261","GI to production order","Unrestricted −","Prod order (GBB) Dr","Stock (BSX) Cr","No"],
+  ["301","Plant-to-plant transfer","Plant A − / Plant B +","Receiving stock Dr","Sending stock Cr","No"],
+  ["501","GR without PO","Unrestricted +","Stock (BSX) Dr","Offsetting (GBB) Cr","No"],
+  ["551","Scrapping","Unrestricted −","Scrap expense Dr","Stock (BSX) Cr","No"],
+];
+
+var configData = [
+  {title:"Organisational Structure",path:"Enterprise Structure → Definition / Assignment",items:["Define company code (OX02) — FI entity","Create plant (EC01); assign to company code","Create purchasing organisation; assign to company code + plant","Define purchasing groups (OME4)","Create storage locations (OX09)"]},
+  {title:"Purchasing — Document Types",path:"MM → Purchasing → Purchase Order → Define Doc Types",items:["NB = standard PO (main type)","FO = framework/blanket order","MK = consignment order","LP = scheduling agreement call-off","Number ranges per document type (OMH6)"]},
+  {title:"Purchasing — Info Record",path:"MM → Purchasing → Conditions → Purchasing Info Record",items:["Define info record categories (standard, consignment)","Price history active flag","Info update from PO (condition update)","Validity period for prices","Plant-specific vs cross-plant info records"]},
+  {title:"Release (Approval) Strategy",path:"MM → Purchasing → PR → Release Procedure",items:["Create characteristics (CT04) for CEBAN fields","Create class type 032 (CL02)","Define release groups and codes","Define release indicators (blocked / released / final)","Test with CL24N / ME54N"]},
+  {title:"Inventory Management",path:"MM → Inventory Management → Movement Types",items:["Configure movement type 101 (OMJJ)","Enable storage location auto-creation (plant-level)","GR-based invoice verification flag on PO doc type","GR/GI slip output type (WE01/WE02/WE03)","Batch management (OMCT) if required"]},
+  {title:"Invoice Verification",path:"MM → Logistics Invoice Verification",items:["Set tolerance keys (OMRX): BD, BR, BW, DW, PP, PS","Configure ERS vendors (evaluated receipt settlement)","Stochastic block configuration","GR-based IV mandatory on vendor/PO","Define default tax codes for LIV company code"]},
+  {title:"Account Determination (OBYC)",path:"MM → Valuation → Account Determination → OBYC",items:["BSX → Inventory/stock G/L account","WRX → GR/IR clearing account","GBB-VBR → Consumption/cost account","PRD → Price difference (standard price materials)","FR1 → Freight charges clearing"]},
+  {title:"FI-AP — Payment Configuration",path:"FI → Accounts Payable → Business Transactions",items:["Payment terms (OBB8): baseline date, days, discount %","House bank (FI12): account ID, IBAN, bank key","Payment methods (FBZP): country-specific, company code","DMEE structure for SEPA / bank transfer file","Bank statement import: MT940 / CAMT.054 via FEBP"]},
+];
+
+var checklistData = [
+  {section:"1. Master Data Setup",items:["Create Vendor Master in XK01 (all views: General, Company Code, Purchasing)","Create Material Master in MM01 (all org levels: Basic, Purchasing, MRP, Accounting)","Maintain Purchasing Info Record (ME11): price, delivery days, validity","Create Source List (ME01): valid sources per plant-material","Assign Cost Center in KS01 for account assignment"]},
+  {section:"2. Purchase Requisition",items:["Create PR in ME51N with correct material, qty, delivery date","Verify PR appears in ME5A (PR list)","Release PR using ME54N (approver login)","Confirm PR status changed to 'Release completed'","Assign source to PR via ME56 or ME57"]},
+  {section:"3. RFQ & Vendor Selection",items:["Create RFQ in ME41 (doc type AN, submission deadline)","Enter quotation prices from vendors in ME47","Run price comparison in ME49 — identify lowest/best vendor","Accept winning quotation; send rejection letters to others (ABSA output)","Verify RFQ doc number (60xxxxxxxx range)"]},
+  {section:"4. Purchase Order",items:["Create PO in ME21N referencing PR and selected vendor","Verify all PO data: price, delivery date, plant, storage loc, tax code","Release PO via ME29N if release strategy active","Print/send PO to vendor using ME9F (email or EDI)","Check PO number (45xxxxxxxx range) in ME23N"]},
+  {section:"5. Goods Receipt",items:["Post GR in MIGO using movement type 101 (GR for PO)","Enter delivery challan number and posting date","Verify received quantity vs PO quantity","Check material document created (MB03) — number 50xxxxxxxx","Verify stock updated in MMBE (unrestricted stock)","Check FI accounting document: Stock Dr / GR/IR Cr"]},
+  {section:"6. Invoice Verification",items:["Enter vendor invoice in MIRO referencing PO number","Verify 3-way match: PO qty = GR qty = Invoice qty","Check invoice amount matches PO price (within tolerance)","Confirm no price block or quantity block triggered","Verify FI doc posted: GR/IR Dr / Vendor Cr (KBS)","Check invoice doc number (5xxxxxxxxx range) in MIR4"]},
+  {section:"7. Payment",items:["Run F110 automatic payment program (create variant, execute)","Verify vendor selected in payment run (check due date, payment method)","Confirm DME/NEFT file generated for bank","Check payment document: Vendor Dr / Bank Clearing Cr","Verify vendor account cleared in FBL1N (no open items)","Confirm GR/IR account balanced via F.13 run"]},
+];
+
+// =================== INIT ===================
+
+function initTcodeTable() {
+  var tbody = document.getElementById('tcode-tbody');
+  tbody.innerHTML = tcodeData.map(function(r){
+    return '<tr><td><span class="mono">'+r[0]+'</span></td><td>'+r[1]+'</td><td><span class="badge badge-ref" style="font-size:10px">'+r[2]+'</span></td><td>'+r[3]+'</td><td style="color:#718096;font-size:12px">'+r[4]+'</td></tr>';
+  }).join('');
+}
+
+function filterTcodes() {
+  var q = document.getElementById('tcode-search').value.toLowerCase();
+  var rows = document.querySelectorAll('#tcode-tbody tr');
+  rows.forEach(function(r){r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';});
+}
+
+function initMvtCards() {
+  document.getElementById('mvt-cards').innerHTML = mvtCards.map(function(m){
+    return '<div class="mvt-card"><div class="mvt-num">'+m.num+'</div><div class="mvt-name">'+m.name+'</div><div class="mvt-desc">'+m.desc+'</div></div>';
+  }).join('');
+  document.getElementById('mvt-tbody').innerHTML = mvtTable.map(function(r){
+    return '<tr><td><span class="mono">'+r[0]+'</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td style="color:#065f46;font-size:12px">'+r[3]+'</td><td style="color:#c05621;font-size:12px">'+r[4]+'</td><td>'+r[5]+'</td></tr>';
+  }).join('');
+}
+
+function initConfig() {
+  document.getElementById('config-grid').innerHTML = configData.map(function(c){
+    return '<div class="config-card"><div class="config-title">'+c.title+'</div><div class="config-path">'+c.path+'</div><ul class="config-items">'+c.items.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul></div>';
+  }).join('');
+}
+
+var clState = {};
+function initChecklist() {
+  var container = document.getElementById('checklist-container');
+  var html = '';
+  checklistData.forEach(function(ws, wi){
+    html += '<div class="cl-section"><div class="cl-section-title">'+ws.section+'</div>';
+    ws.items.forEach(function(item, ii){
+      var key = wi+'-'+ii;
+      clState[key] = false;
+      html += '<div class="cl-item" id="cli-'+key+'" onclick="toggleCL(\''+key+'\')"><div class="cl-check" id="clc-'+key+'"></div><span>'+item+'</span></div>';
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+  updateCLProgress();
+}
+
+function toggleCL(key) {
+  clState[key] = !clState[key];
+  var item = document.getElementById('cli-'+key);
+  var check = document.getElementById('clc-'+key);
+  item.classList.toggle('checked', clState[key]);
+  check.textContent = clState[key] ? '✓' : '';
+  updateCLProgress();
+}
+
+function updateCLProgress() {
+  var total = Object.keys(clState).length;
+  var done = Object.values(clState).filter(Boolean).length;
+  var pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('cl-stat-text').textContent = done + ' of ' + total + ' items completed';
+  document.getElementById('cl-pct').textContent = pct + '%';
+  document.getElementById('cl-bar').style.width = pct + '%';
+}
+
+// =================== SIMULATION ===================
+
+var vendors = [
+  {name:'TechSource Pvt Ltd',price:'&#8377;72,000',total:'&#8377;7,20,000',days:'7',id:'V-1001'},
+  {name:'GlobalIT Supplies',price:'&#8377;68,500',total:'&#8377;6,85,000',days:'10',id:'V-1002'},
+  {name:'Rapid Systems Co.',price:'&#8377;74,200',total:'&#8377;7,42,000',days:'5',id:'V-1003'}
+];
+
+function selectVendor(i) {
+  var v = vendors[i];
+  document.getElementById('vendor-note').innerHTML = '<strong>Selected:</strong> '+v.name+' ('+v.id+') — Unit price '+v.price+' &times; 10 units = '+v.total+'. Delivery in '+v.days+' days.';
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step-section').forEach(function(el,i){el.classList.toggle('active',i===n);});
+  document.querySelectorAll('.step-tab').forEach(function(el,i){el.classList.remove('active');if(i===n)el.classList.add('active');});
+  document.querySelectorAll('.flow-node').forEach(function(el,i){el.classList.remove('active');if(i===n)el.classList.add('active');});
+  window.scrollTo({top:130,behavior:'smooth'});
+}
+
+function showResult(id, stepIdx) {
+  var el = document.getElementById(id);
+  el.style.display = 'block';
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.querySelectorAll('.step-tab')[stepIdx].classList.add('done');
+  document.querySelectorAll('.flow-node')[stepIdx].classList.add('done');
+}
+
+function submitPR() {
+  if (!document.getElementById('pr-mat').value || !document.getElementById('pr-desc').value) { alert('Please fill all required fields.'); return; }
+  showResult('pr-result', 0);
+}
+function submitPO()      { showResult('po-result', 2); }
+function submitGR()      { showResult('gr-result', 3); }
+function submitInvoice() { showResult('inv-result', 4); }
+function submitPayment() {
+  document.getElementById('pay-result').style.display = 'block';
+  document.getElementById('pay-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.querySelectorAll('.step-tab')[5].classList.add('done');
+  document.querySelectorAll('.flow-node').forEach(function(el){el.classList.add('done');});
+}
+
+function resetAll() {
+  ['pr-result','po-result','gr-result','inv-result'].forEach(function(id){document.getElementById(id).style.display='none';});
+  document.getElementById('pay-result').style.display='none';
+  document.querySelectorAll('.step-tab').forEach(function(el){el.classList.remove('done');});
+  document.querySelectorAll('.flow-node').forEach(function(el){el.classList.remove('active','done');});
+  document.querySelectorAll('input[name="vendor"]')[1].checked=true;
+  selectVendor(1);
+  goStep(0);
+}
+
+// =================== PAGE NAV ===================
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+// =================== BOOT ===================
+document.addEventListener('DOMContentLoaded', function() {
+  initTcodeTable();
+  initMvtCards();
+  initConfig();
+  initChecklist();
+  selectVendor(1);
+});
+</script>
+</body>
+</html>
